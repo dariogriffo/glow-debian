@@ -1,0 +1,32 @@
+Source: glow
+Section: text
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Build-Depends: debhelper-compat (= 13), wget, ca-certificates
+Standards-Version: 4.6.2
+Homepage: https://github.com/charmbracelet/glow
+Vcs-Browser: https://github.com/dariogriffo/glow-debian
+Vcs-Git: https://github.com/dariogriffo/glow-debian.git
+Rules-Requires-Root: no
+
+Package: glow
+Architecture: amd64 arm64 i386 armhf
+Depends: ${misc:Depends}, less, ca-certificates
+Suggests: wl-clipboard | xclip | xsel
+Description: render Markdown on the command line, with pizzazz
+ Glow is a terminal Markdown reader from Charm. Point it at a file, a
+ directory, stdin, a URL or a GitHub/GitLab repository
+ (glow github.com/owner/repo shows its README) and it renders the
+ Markdown with styled headings, tables, code highlighting and clickable
+ links, adapting to a dark or light terminal.
+ .
+ Run it without arguments for a TUI that finds and lists the Markdown
+ files in the current directory or Git repository, with fuzzy filtering,
+ a scrollable reader and an edit key that opens $EDITOR. Images render
+ inline in terminals with the Kitty graphics protocol or Sixel.
+ .
+ Static binary. glow -p pages through $PAGER (less -r by default), so less
+ is a dependency; the TUI copies via OSC 52 and also uses wl-clipboard,
+ xclip or xsel when present. The package includes the man page and shell
+ completions for bash, fish and zsh, and upgrades the older glow package
+ from the Debian and Ubuntu archives in place.

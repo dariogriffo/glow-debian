@@ -1,0 +1,54 @@
+#!/usr/bin/make -f
+# Repackage upstream's static release build for the host architecture.
+# Nothing is compiled: the binary, man page and completions come from
+# glow_<ver>_Linux_<arch>.tar.gz of the release named in debian/changelog.
+
+include /usr/share/dpkg/architecture.mk
+
+GLOW_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+
+UP_amd64 := x86_64
+UP_arm64 := arm64
+UP_i386  := i386
+UP_armhf := arm
+UP_HOST  := $(UP_$(DEB_HOST_ARCH))
+URL      := https://github.com/charmbracelet/glow/releases/download/v$(GLOW_VERSION)
+REL      := glow-linux
+PKG      := debian/glow
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	@if [ -z "$(UP_HOST)" ]; then \
+		echo "Unsupported architecture $(DEB_HOST_ARCH): glow-debian ships amd64, arm64, i386 and armhf" >&2; \
+		exit 1; \
+	fi
+	mkdir -p $(REL)
+	wget -q "$(URL)/glow_$(GLOW_VERSION)_Linux_$(UP_HOST).tar.gz" -O $(REL).tar.gz
+	tar -xzf $(REL).tar.gz -C $(REL) --strip-components=1
+	for f in glow manpages/glow.1.gz completions/glow.bash completions/glow.fish completions/glow.zsh; do \
+		test -f $(REL)/$$f || { echo "Unexpected tarball layout: $$f not found" >&2; exit 1; }; \
+	done
+
+override_dh_auto_install:
+	install -D -m 755 $(REL)/glow $(PKG)/usr/bin/glow
+	install -D -m 644 $(REL)/manpages/glow.1.gz $(PKG)/usr/share/man/man1/glow.1.gz
+	install -D -m 644 $(REL)/completions/glow.bash $(PKG)/usr/share/bash-completion/completions/glow
+	install -D -m 644 $(REL)/completions/glow.fish $(PKG)/usr/share/fish/vendor_completions.d/glow.fish
+	install -D -m 644 $(REL)/completions/glow.zsh $(PKG)/usr/share/zsh/vendor-completions/_glow
+
+override_dh_auto_test:
+
+# Upstream's static Go build is shipped as-is (stripped already; dh_dwz
+# aborts on Go binaries, trap 2). No shared libraries, so no shlibs Depends.
+override_dh_strip:
+
+override_dh_dwz:
+
+override_dh_shlibdeps:
+
+override_dh_auto_clean:
+	rm -rf $(REL) $(REL).tar.gz

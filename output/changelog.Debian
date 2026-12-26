@@ -1,0 +1,16 @@
+glow (FULL_VERSION) stable; urgency=low
+
+  ## 3.1.0 (2026-12-01)
+
+  - Images render inline (Kitty graphics protocol or Sixel; local
+    images only unless loadRemoteImages is set), bigger headings in
+    Kitty, and clickable links that hide the URL in terminals with
+    hyperlink support.
+
+  ## 3.0.0 (2026-08-11)
+
+  - Moved to Bubble Tea, Lip Gloss and Bubbles v2: faster, more
+    accurate rendering. The Go module is now charm.land/glow/v3.
+
+  The complete upstream changelog lives at
+  https://github.com/charmbracelet/glow/releases
